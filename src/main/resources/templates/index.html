@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мини-анкета</title>
+    <style>
+        body {
+            max-width: 720px;
+            margin: 40px auto;
+            padding: 0 20px;
+            font-family: Arial, sans-serif;
+            color: #222;
+        }
+
+        button {
+            padding: 10px 16px;
+            border: 0;
+            border-radius: 6px;
+            background: #2563eb;
+            color: #fff;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:disabled {
+            background: #94a3b8;
+            cursor: default;
+        }
+
+        .question {
+            margin: 18px 0;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 700;
+        }
+
+        input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 16px;
+        }
+
+        .message {
+            margin-top: 18px;
+            font-weight: 700;
+            color: #15803d;
+        }
+
+        .error {
+            color: #b91c1c;
+        }
+    </style>
+</head>
+<body>
+<h1>Мини-анкета</h1>
+
+<button id="loadQuestionsButton" type="button">Открыть список вопросов</button>
+
+<form id="questionnaireForm" hidden>
+    <div id="questionsContainer"></div>
+    <button id="sendAnswersButton" type="submit">Отправить ответы</button>
+</form>
+
+<p id="message" class="message" role="status"></p>
+
+<script>
+    const loadQuestionsButton = document.getElementById('loadQuestionsButton');
+    const questionnaireForm = document.getElementById('questionnaireForm');
+    const questionsContainer = document.getElementById('questionsContainer');
+    const message = document.getElementById('message');
+
+    let questions = [];
+
+    loadQuestionsButton.addEventListener('click', async () => {
+        clearMessage();
+        loadQuestionsButton.disabled = true;
+
+        try {
+            const response = await fetch('/questions');
+            if (!response.ok) {
+                throw new Error('Не удалось загрузить вопросы');
+            }
+
+            questions = await response.json();
+            renderQuestions(questions);
+            questionnaireForm.hidden = false;
+        } catch (error) {
+            showMessage(error.message, true);
+            loadQuestionsButton.disabled = false;
+        }
+    });
+
+    questionnaireForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        clearMessage();
+
+        const answers = {};
+        questions.forEach((question) => {
+            const input = document.getElementById(`question-${question.id}`);
+            answers[question.id] = input.value;
+        });
+
+        try {
+            const response = await fetch('/answers', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ answers })
+            });
+
+            if (!response.ok) {
+                throw new Error('Не удалось отправить ответы');
+            }
+
+            questionnaireForm.reset();
+            showMessage('Спасибо!');
+        } catch (error) {
+            showMessage(error.message, true);
+        }
+    });
+
+    function renderQuestions(items) {
+        questionsContainer.innerHTML = '';
+
+        items.forEach((question) => {
+            const wrapper = document.createElement('div');
+            wrapper.className = 'question';
+
+            const label = document.createElement('label');
+            label.htmlFor = `question-${question.id}`;
+            label.textContent = question.text;
+
+            const input = document.createElement('input');
+            input.id = `question-${question.id}`;
+            input.name = `question-${question.id}`;
+            input.required = true;
+
+            wrapper.append(label, input);
+            questionsContainer.append(wrapper);
+        });
+    }
+
+    function showMessage(text, isError = false) {
+        message.textContent = text;
+        message.classList.toggle('error', isError);
+    }
+
+    function clearMessage() {
+        showMessage('');
+    }
+</script>
+</body>
+</html>
