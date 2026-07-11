@@ -1,7 +1,0 @@
-com\example\miniquestionnaire\service\QuestionnaireService.class
-com\example\miniquestionnaire\dto\AnswerRequest.class
-com\example\miniquestionnaire\controller\QuestionnaireRestController.class
-com\example\miniquestionnaire\QuestionnaireApplication.class
-com\example\miniquestionnaire\service\QuestionnaireService$SavedAnswers.class
-com\example\miniquestionnaire\controller\PageController.class
-com\example\miniquestionnaire\dto\Question.class
