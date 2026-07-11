@@ -1,0 +1,9 @@
+services:
+  mini-questionnaire:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: mini-questionnaire
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
